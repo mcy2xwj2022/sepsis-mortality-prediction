@@ -1,0 +1,104 @@
+# Model configuration for sepsis mortality prediction
+
+# Data paths
+data:
+  raw_data_path: "data/raw_data.csv"
+  preprocessed_data_path: "data/preprocessed_data.csv"
+  features_data_path: "data/features_data.csv"
+  train_test_split_ratio: 0.2
+  random_state: 42
+
+# Preprocessing
+preprocessing:
+  imputation_strategy: "median"  # Options: mean, median, most_frequent
+  remove_outliers: true
+  outlier_threshold_std: 3.0
+
+# Feature engineering
+features:
+  create_composite_indices: true
+  indices:
+    - nlr  # Neutrophil-to-Lymphocyte Ratio
+    - sii  # Systemic Immune-Inflammation Index
+    - siri  # Systemic Inflammatory Response Index
+    - crp_albumin_ratio  # CRP/Albumin Ratio
+
+# Class imbalance handling
+imbalance:
+  method: "smote"  # Options: smote, adasyn, random_oversample
+  sampling_strategy: 1.0  # 1.0 = balanced classes
+  k_neighbors: 5
+
+# Model training
+training:
+  models:
+    - lightgbm
+    - xgboost
+    - logistic_regression
+
+  cross_validation:
+    n_folds: 5
+    stratified: true
+    shuffle: true
+    random_state: 42
+
+  hyperparameter_optimization:
+    method: "optuna"  # Options: optuna, grid_search, random_search
+    n_trials: 50
+    optimization_metric: "roc_auc"
+    pruning: true
+
+# LightGBM hyperparameters
+lightgbm:
+  n_estimators: 300
+  max_depth: 7
+  learning_rate: 0.05
+  num_leaves: 64
+  min_child_samples: 20
+  subsample: 0.8
+  colsample_bytree: 0.8
+  random_state: 42
+
+# XGBoost hyperparameters
+xgboost:
+  n_estimators: 300
+  max_depth: 6
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  random_state: 42
+
+# Logistic Regression hyperparameters
+logistic_regression:
+  max_iter: 1000
+  class_weight: "balanced"
+  random_state: 42
+
+# Evaluation
+evaluation:
+  metrics:
+    - auroc
+    - auprc
+    - brier_score
+    - calibration
+    - decision_curve
+
+  bootstrap_ci:
+    n_bootstrap: 1000
+    alpha: 0.05
+
+# SHAP analysis
+shap:
+  top_n_features: 10
+  generate_summary_plot: true
+  generate_dependence_plots: true
+  dependence_plot_features:
+    - procalcitonin
+    - age
+    - bun
+
+# Output paths
+output:
+  models_dir: "models/"
+  figures_dir: "figures/"
+  results_dir: "results/"
